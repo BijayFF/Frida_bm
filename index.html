@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090b10">
+<title>Frida Lab</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body data-view="processes">
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand-wrap">
+        <span class="pulse-dot" id="connDot"></span>
+        <span class="brand"><font color="#22d3ee">FRIDA TOOL KIT</font> BY <font color="#f43f5e">BIJ∆Y //</font> </span>
+        <span class="version-chip" id="version">—</span>
+      </div>
+      <span class="conn-label" id="connText">Checking</span>
+    </div>
+
+    <div class="session-card">
+      <div class="target-info">
+        <span class="target-meta">TARGET PROCESS</span>
+        <div class="target-row">
+          <strong class="target-name" id="selectedProcess">None selected</strong>
+          <span class="session-badge" id="sessionState">Idle</span>
+        </div>
+      </div>
+      <div class="session-actions">
+        <button class="btn primary" id="attachScript">Run</button>
+        <button class="btn danger" id="stopSession">Stop</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="viewport">
+    <section class="view" id="view-processes">
+      <div class="view-bar">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="processSearch" type="search" placeholder="Search process or PID…" aria-label="Search processes">
+        </div>
+        <button class="btn icon-btn" id="refreshProcesses" aria-label="Refresh processes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        </button>
+      </div>
+      <ul class="card-list" id="processRows"></ul>
+    </section>
+
+    <section class="view" id="view-auto">
+      <div class="view-bar">
+        <h2 class="view-title">Universal Auto Hook</h2>
+        <span class="auto-state-pill" id="autoStatePill">Disarmed</span>
+      </div>
+      <div class="auto-content">
+        <div class="auto-card">
+          <label class="auto-label" for="autoPackage">TARGET PACKAGE</label>
+          <input class="auto-input" id="autoPackage" type="text" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="com.example.app">
+          <p class="auto-help">Use the exact Android package identifier.</p>
+        </div>
+        <div class="auto-card">
+          <div class="auto-section-head">
+            <div><h3>JavaScript hooks</h3><p>Select the scripts to load independently.</p></div>
+            <button class="btn icon-btn" id="refreshAutoScripts" aria-label="Refresh auto hook scripts">↻</button>
+          </div>
+          <div class="auto-select-actions">
+            <button class="btn secondary" id="autoSelectAll" type="button">Select all</button>
+            <button class="btn ghost" id="autoClearSelection" type="button">Clear selection</button>
+          </div>
+          <ul class="auto-script-list" id="autoScriptList"><li class="empty">Loading scripts…</li></ul>
+        </div>
+        <div class="auto-actions">
+          <button class="btn primary" id="armAutoHook" type="button">Arm Auto Hook</button>
+          <button class="btn danger" id="stopAutoHook" type="button" disabled>Stop Auto Hook</button>
+        </div>
+        <div class="auto-notice" id="autoWorkflowNotice">After arming, launch the target app normally. Only new spawns are detected; already-running processes will not trigger this workflow.</div>
+        <div class="auto-card">
+          <div class="auto-section-head"><div><h3>Attachment status</h3><p id="autoTargetSummary">No active target.</p></div><span class="auto-count" id="autoProcessCount">0 processes</span></div>
+          <ul class="auto-process-list" id="autoProcessList"><li class="empty">No attached processes yet.</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-scripts">
+      <div class="view-bar">
+        <h2 class="view-title">Saved Scripts</h2>
+        <button class="btn icon-btn" id="refreshLibrary" aria-label="Refresh scripts">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        </button>
+      </div>
+      <ul class="card-list" id="scriptList"></ul>
+    </section>
+
+    <section class="view" id="view-editor">
+      <div class="view-bar">
+        <div class="file-pill">
+          <span class="js-tag">JS</span>
+          <input id="scriptName" value="my-first-hook.js" aria-label="Script filename">
+        </div>
+        <button class="btn secondary" id="saveScript">Save</button>
+      </div>
+      <div class="code-wrap">
+        <div class="gutter" id="gutter" aria-hidden="true">1</div>
+        <textarea id="code" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Script source"></textarea>
+      </div>
+    </section>
+
+    <section class="view" id="view-network">
+      <div class="view-bar"><h2 class="view-title">Network Inspector</h2><button class="btn ghost" id="clearNetwork">Clear</button></div>
+      <div class="network-toolbar">
+        <div class="network-state"><span class="pulse-dot off" id="networkDot"></span><span id="networkState">Monitor stopped</span></div>
+        <div class="network-actions"><button class="btn primary" id="startNetwork">Start</button><button class="btn danger" id="stopNetwork" disabled>Stop</button></div>
+      </div>
+      <div class="network-filters">
+        <input id="networkSearch" type="search" placeholder="Filter host, URL or method…" aria-label="Filter network events">
+        <select id="networkType" aria-label="Filter event type"><option value="all">All events</option><option value="request">Requests</option><option value="response">Responses</option><option value="error">Errors</option></select>
+      </div>
+      <div class="network-summary"><div><strong id="networkCount">0</strong><span>Events</span></div><div><strong id="requestCount">0</strong><span>Requests</span></div><div><strong id="responseCount">0</strong><span>Responses</span></div></div>
+      <ul class="network-list" id="networkRows"><li class="empty">Start monitoring to see network events.</li></ul>
+      <p class="network-note">Metadata-only monitor. Credentials, cookies, tokens and message bodies are excluded.</p>
+    </section>
+    <section class="view" id="view-console">
+      <div class="view-bar">
+        <h2 class="view-title">Console Output</h2>
+        <button class="btn ghost" id="clearConsole">Clear</button>
+      </div>
+      <div class="console-feed" id="console" role="log" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button class="nav-item active" data-page="processes">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>
+      <span>Processes</span>
+    </button>
+    <button class="nav-item" data-page="editor">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      <span>Editor</span>
+    </button>
+    <button class="nav-item" data-page="auto">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/><circle cx="12" cy="12" r="4"/></svg>
+      <span>Auto Hook</span>
+    </button>
+    <button class="nav-item" data-page="scripts">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>Scripts</span>
+    </button>
+    <button class="nav-item" data-page="network"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Network</span></button>
+    <button class="nav-item" data-page="console">
+      <span class="nav-badge" id="consoleBadge" hidden></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      <span>Console</span>
+    </button>
+  </nav>
+
+  <script src="/app.js"></script>
+</body>
+</html>
